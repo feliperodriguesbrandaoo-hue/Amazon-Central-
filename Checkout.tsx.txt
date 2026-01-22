@@ -1,0 +1,291 @@
+
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const Checkout: React.FC<{ order: any }> = ({ order }) => {
+  const navigate = useNavigate();
+  const [paymentMethod, setPaymentMethod] = useState<'pix' | 'card' | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  
+  // Estados para o Endereço
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
+  const [address, setAddress] = useState({
+    street: "Bela Vista",
+    zip: "01319900",
+    city: "São Paulo",
+    state: "SP",
+    country: "Brasil"
+  });
+  const [tempAddress, setTempAddress] = useState({ ...address });
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleCopyPix = () => {
+    const pixCode = "00020126580014BR.GOV.BCB.PIX013660368305-6541-4712-a876-0f165780277352040000530398654071804.055802BR5925AMAZON LOGISTICA E ENTREG6009SAO PAULO62070503***6304E2D1";
+    navigator.clipboard.writeText(pixCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3000);
+  };
+
+  const handleSaveAddress = () => {
+    setAddress({ ...tempAddress });
+    setIsEditingAddress(false);
+  };
+
+  return (
+    <div className="bg-[#f3f3f3] min-h-screen font-sans pb-10">
+      {/* Checkout Header Minimalista */}
+      <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm sticky top-0 z-50">
+        <img 
+          src="https://i.postimg.cc/NFDd3GCk/Screenshot-20260121-011417-3.jpg" 
+          alt="Amazon" 
+          className="h-7 object-contain"
+        />
+        <h1 className="text-[18px] font-normal text-[#111]">Finalizar compra</h1>
+        <i className="fa-solid fa-lock text-gray-400 text-lg"></i>
+      </header>
+
+      <main className="max-w-lg mx-auto p-4 space-y-3">
+        
+        {/* Banner de Alerta Crítico */}
+        <div className="bg-[#fff4f4] border border-[#d00] p-4 rounded-md flex gap-3 shadow-sm">
+          <i className="fa-solid fa-triangle-exclamation text-[#d00] text-xl mt-0.5"></i>
+          <div>
+            <h3 className="text-[#d00] font-bold text-[15px]">Ação requerida: Revalidação de Pedido</h3>
+            <p className="text-[13px] text-gray-800 leading-snug mt-1">
+              Devido a falha na etiqueta fiscal, sua transação anterior foi estornada. Refaça o pagamento para liberar o despacho prioritário.
+            </p>
+          </div>
+        </div>
+
+        {/* Seção 1: Endereço (Editável) */}
+        <section className="bg-white p-4 border border-gray-200 rounded-md shadow-sm">
+          <div className="flex justify-between items-start mb-2">
+            <h2 className="text-[15px] font-bold text-[#111]">1. Endereço de entrega</h2>
+            {!isEditingAddress && (
+              <button 
+                onClick={() => setIsEditingAddress(true)}
+                className="text-[#007185] text-[13px] font-medium hover:underline"
+              >
+                Alterar
+              </button>
+            )}
+          </div>
+          
+          {isEditingAddress ? (
+            <div className="space-y-3 animate-fadeIn">
+              <div className="space-y-1">
+                <label className="text-[12px] font-bold text-gray-600">Rua / Bairro / Complemento</label>
+                <input 
+                  type="text" 
+                  value={tempAddress.street} 
+                  onChange={(e) => setTempAddress({...tempAddress, street: e.target.value})}
+                  className="w-full p-2 border border-gray-300 rounded text-[14px] focus:border-[#e47911] focus:ring-1 focus:ring-[#e47911] outline-none"
+                />
+              </div>
+              <div className="flex gap-2">
+                <div className="w-[30%] space-y-1">
+                  <label className="text-[12px] font-bold text-gray-600">CEP</label>
+                  <input 
+                    type="text" 
+                    value={tempAddress.zip} 
+                    onChange={(e) => setTempAddress({...tempAddress, zip: e.target.value})}
+                    className="w-full p-2 border border-gray-300 rounded text-[14px] focus:border-[#e47911] outline-none"
+                  />
+                </div>
+                <div className="w-[45%] space-y-1">
+                  <label className="text-[12px] font-bold text-gray-600">Cidade</label>
+                  <input 
+                    type="text" 
+                    value={tempAddress.city} 
+                    onChange={(e) => setTempAddress({...tempAddress, city: e.target.value})}
+                    className="w-full p-2 border border-gray-300 rounded text-[14px] focus:border-[#e47911] outline-none"
+                  />
+                </div>
+                <div className="w-[25%] space-y-1">
+                  <label className="text-[12px] font-bold text-gray-600">UF</label>
+                  <input 
+                    type="text" 
+                    maxLength={2}
+                    value={tempAddress.state} 
+                    onChange={(e) => setTempAddress({...tempAddress, state: e.target.value.toUpperCase()})}
+                    className="w-full p-2 border border-gray-300 rounded text-[14px] focus:border-[#e47911] outline-none uppercase"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <button 
+                  onClick={handleSaveAddress}
+                  className="flex-grow bg-[#ffd814] py-2 rounded-md font-medium text-[13px] border border-[#fcd200] shadow-sm active:bg-[#f7ca00]"
+                >
+                  Salvar Endereço
+                </button>
+                <button 
+                  onClick={() => {
+                    setTempAddress({ ...address });
+                    setIsEditingAddress(false);
+                  }}
+                  className="px-4 py-2 border border-gray-300 rounded-md font-medium text-[13px] text-gray-600 hover:bg-gray-50"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="text-[14px] text-gray-600 space-y-0.5">
+              <p className="font-bold text-gray-800">{address.street}, {address.zip}</p>
+              <p>{address.city}, {address.state}</p>
+              <p>{address.country}</p>
+            </div>
+          )}
+        </section>
+
+        {/* Seção 2: Forma de Pagamento */}
+        <section className="bg-white p-4 border border-gray-200 rounded-md shadow-sm">
+          <h2 className="text-[17px] font-bold text-[#111] mb-4">2. Escolha uma forma de pagamento</h2>
+          
+          <div className="space-y-4">
+            {/* Opção Pix */}
+            <div 
+              onClick={() => setPaymentMethod('pix')}
+              className={`border rounded-lg p-4 cursor-pointer transition-all ${paymentMethod === 'pix' ? 'border-[#e47911] bg-[#fcf5ee]' : 'border-gray-200'}`}
+            >
+              <div className="flex items-center gap-3">
+                <input type="radio" checked={paymentMethod === 'pix'} readOnly className="w-5 h-5 accent-[#e47911]" />
+                <div className="flex-grow">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[15px]">Pix</span>
+                    <span className="bg-[#e7f4f5] text-[#007185] text-[10px] font-bold px-1 rounded-sm uppercase">Mais Rápido</span>
+                  </div>
+                  <p className="text-[12px] text-gray-500 mt-1 leading-tight">Liberação imediata da etiqueta de despacho.</p>
+                </div>
+                <i className="fa-brands fa-pix text-[#32bcad] text-2xl"></i>
+              </div>
+
+              {paymentMethod === 'pix' && (
+                <div className="mt-5 border-t border-dashed border-gray-300 pt-5 animate-fadeIn">
+                  <p className="text-[13px] font-bold text-gray-700 mb-3">Copie o código abaixo para pagar:</p>
+                  <div className="bg-gray-50 p-3 border border-gray-200 rounded-md mb-4 break-all font-mono text-[11px] text-gray-600">
+                    00020126580014BR.GOV.BCB.PIX013660368305-6541-4712-a876-0f165780277352040000530398654071804.055802BR5925AMAZON LOGISTICA E ENTREG6009SAO PAULO62070503***6304E2D1
+                  </div>
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); handleCopyPix(); }}
+                    className={`w-full py-3 rounded-lg font-bold text-[14px] transition-all shadow-sm ${copied ? 'bg-green-600 text-white' : 'bg-[#ffd814] border border-[#fcd200] text-[#111]'}`}
+                  >
+                    {copied ? <><i className="fa-solid fa-check mr-2"></i>Código Copiado!</> : 'Copiar Código Pix'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Opção Cartão */}
+            <div 
+              onClick={() => setPaymentMethod('card')}
+              className={`border rounded-lg p-4 cursor-pointer transition-all ${paymentMethod === 'card' ? 'border-[#e47911] bg-[#fcf5ee]' : 'border-gray-200'}`}
+            >
+              <div className="flex items-center gap-3">
+                <input type="radio" checked={paymentMethod === 'card'} readOnly className="w-5 h-5 accent-[#e47911]" />
+                <div className="flex-grow">
+                  <span className="font-bold text-[15px]">Cartão de Crédito</span>
+                  <p className="text-[12px] text-gray-500 mt-1 leading-tight">Em até 12x sem juros.</p>
+                </div>
+                <div className="flex gap-1 text-gray-400 opacity-60">
+                   <i className="fa-brands fa-cc-visa text-xl"></i>
+                   <i className="fa-brands fa-cc-mastercard text-xl"></i>
+                </div>
+              </div>
+
+              {/* Iframe que carrega assim que o Checkout abre */}
+              <div 
+                className={`overflow-hidden transition-all duration-300 ease-in-out ${paymentMethod === 'card' ? 'max-h-[850px] mt-5 opacity-100 visible' : 'max-h-0 mt-0 opacity-0 invisible'}`}
+              >
+                   <div className="w-full h-[680px] rounded-lg overflow-hidden border border-gray-200 shadow-inner bg-white relative">
+                      <iframe 
+                        src="https://buy.stripe.com/test_14AaEX9lRgoN16h2Ot3Nm00"
+                        onLoad={() => setIframeLoaded(true)}
+                        className="w-full h-full border-none"
+                        title="Checkout Seguro"
+                        style={{ 
+                          opacity: iframeLoaded ? 1 : 0,
+                          transition: 'opacity 0.2s ease'
+                        }}
+                      />
+                      
+                      {!iframeLoaded && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white pointer-events-none">
+                          <i className="fa-solid fa-spinner fa-spin text-[#e47911] text-3xl mb-3"></i>
+                          <p className="text-gray-400 text-xs">Conectando ao servidor seguro...</p>
+                        </div>
+                      )}
+                   </div>
+                   <p className="text-[11px] text-gray-400 text-center mt-3 italic">
+                     Pagamento processado de forma segura pela Stripe e Amazon Pay.
+                   </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Seção 3: Revisão */}
+        <section className="bg-white p-4 border border-gray-200 rounded-md shadow-sm">
+           <h2 className="text-[17px] font-bold text-[#111] mb-4">3. Revisar itens e envio</h2>
+           <div className="flex gap-4">
+              <div className="w-20 h-20 bg-gray-50 border border-gray-100 rounded flex items-center justify-center p-2 shrink-0">
+                 <img src="https://i.postimg.cc/BvBt5vqw/41Q67ospt_YL_AC_UF894_1000_QL80_FMwebp.webp" className="max-h-full object-contain" alt="Prod" />
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-[#111] line-clamp-2 leading-tight">
+                  Ar Condicionado Split Hi Wall Inverter Springer Midea AirVolution Connect 9000 BTU
+                </p>
+                <p className="text-[13px] text-[#b12704] font-bold mt-1 italic">R$ 1.804,05</p>
+                <p className="text-[12px] text-gray-500 mt-1">Quantidade: 1</p>
+                <p className="text-[12px] text-[#007600] font-bold mt-1">Chega: Amanhã</p>
+              </div>
+           </div>
+        </section>
+
+        {/* Resumo */}
+        <div className="bg-white p-4 border border-gray-200 rounded-md shadow-sm space-y-2 mt-4">
+           <div className="flex justify-between text-[14px] text-gray-600">
+             <span>Itens:</span>
+             <span>R$ 1.804,05</span>
+           </div>
+           <div className="flex justify-between text-[14px] text-gray-600 border-b border-gray-100 pb-2">
+             <span>Estorno Aplicado:</span>
+             <span className="text-[#b12704]">-R$ 1.804,05</span>
+           </div>
+           <div className="flex justify-between text-[18px] font-bold text-[#b12704] pt-1">
+             <span>Total do Pedido:</span>
+             <span>R$ 1.804,05</span>
+           </div>
+        </div>
+
+        <div className="text-center pt-6 space-y-4">
+           <div className="flex items-center justify-center gap-6 opacity-30 grayscale scale-75">
+             <i className="fa-brands fa-amazon-pay text-4xl"></i>
+             <i className="fa-solid fa-shield-halved text-3xl"></i>
+             <i className="fa-solid fa-truck-fast text-3xl"></i>
+           </div>
+           <p className="text-[11px] text-gray-400 px-10 leading-normal">
+             Ao fazer seu pedido, você concorda com o Aviso de Privacidade e as Condições de Uso da Amazon.com.br.
+           </p>
+        </div>
+      </main>
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(5px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.3s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default Checkout;

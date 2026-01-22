@@ -1,0 +1,165 @@
+
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+
+const Header: React.FC = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  // Inicia explicitamente com "Localizando..." conforme solicitado
+  const [location, setLocation] = useState('Localizando...');
+
+  useEffect(() => {
+    const fetchLocation = async () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              const { latitude, longitude } = position.coords;
+              
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+              const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+                { signal: controller.signal }
+              );
+              clearTimeout(timeoutId);
+              
+              const data = await response.json();
+              const address = data.address;
+              
+              const placeName = address.suburb || address.neighborhood || address.city || address.town || 'São Paulo';
+              const postcode = address.postcode ? ` ${address.postcode}` : '';
+              const newLocation = `${placeName}${postcode} — atualizar`;
+              
+              // Delay para garantir que o estado "Localizando" seja visível antes da troca
+              setTimeout(() => {
+                setLocation(newLocation);
+                localStorage.setItem('amazon_user_loc', newLocation);
+              }, 800); 
+              
+            } catch (error) {
+              console.error("Erro ao obter endereço:", error);
+              const cached = localStorage.getItem('amazon_user_loc');
+              setLocation(cached || 'Bela Vista 01319900 — atualizar');
+            }
+          },
+          (error) => {
+            console.error("Erro de geolocalização:", error);
+            const cached = localStorage.getItem('amazon_user_loc');
+            setLocation(cached || 'Bela Vista 01319900 — atualizar');
+          },
+          { timeout: 5000, enableHighAccuracy: false }
+        );
+      } else {
+        const cached = localStorage.getItem('amazon_user_loc');
+        setLocation(cached || 'Bela Vista 01319900 — atualizar');
+      }
+    };
+
+    fetchLocation();
+  }, []);
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+    document.body.style.overflow = !isMenuOpen ? 'hidden' : 'unset';
+  };
+
+  return (
+    <header className="flex flex-col relative font-sans select-none w-full bg-[#232f3e]">
+      {/* Sidebar Menu Overlay */}
+      {isMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/70 z-[100] transition-opacity"
+          onClick={toggleMenu}
+        />
+      )}
+
+      {/* Sidebar Menu Drawer */}
+      <div 
+        className={`fixed top-0 left-0 h-full w-[80%] max-w-[310px] bg-white z-[101] transform transition-transform duration-300 ease-in-out overflow-y-auto ${
+          isMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="bg-[#232f3e] text-white px-5 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-[19px] font-bold">Olá, Faça seu login</span>
+          </div>
+          <i className="fa-regular fa-circle-user text-[30px] opacity-90"></i>
+        </div>
+        <div className="py-1">
+          <div className="px-5 py-4 font-bold text-[18px] text-[#111] flex items-center justify-between uppercase tracking-tighter">
+            <span>Tendências</span>
+          </div>
+          <SideItem label="Mais Vendidos" />
+          <SideItem label="Novidades na Amazon" />
+          <SideItem label="Produtos em alta" />
+          <div className="h-1.5 bg-gray-100 border-y border-gray-200"></div>
+          <div className="px-5 py-4 font-bold text-[18px] text-[#111] uppercase tracking-tighter">Categorias</div>
+          <SideItem label="Ar-condicionado e Ventilação" hasChevron />
+          <SideItem label="Eletrônicos" hasChevron />
+          <SideItem label="Casa" hasChevron />
+          <SideItem label="Livros" hasChevron />
+        </div>
+      </div>
+
+      {/* TOPO: LOGO E ÍCONES */}
+      <div className="flex items-center justify-between px-2 pt-1.5 pb-0.5">
+        <div className="flex items-center">
+          <button onClick={toggleMenu} className="p-2">
+            <i className="fa-solid fa-bars text-white text-[24px]"></i>
+          </button>
+          <Link to="/" className="flex items-center">
+            <img 
+              src="https://i.postimg.cc/NFDd3GCk/Screenshot-20260121-011417-3.jpg" 
+              alt="Amazon.com.br" 
+              className="h-[32px] object-contain ml-[-2px]" 
+            />
+          </Link>
+        </div>
+        <div className="flex items-center pr-1">
+          <img 
+            src="https://i.postimg.cc/kM2F9cVQ/Screenshot-20260121-011417-3.jpg" 
+            alt="User and Cart" 
+            className="h-[38px] object-contain"
+          />
+        </div>
+      </div>
+
+      {/* BARRA DE PESQUISA */}
+      <div className="px-3 pb-3 pt-0.5">
+        <div className="flex w-full h-[46px] rounded-[8px] overflow-hidden bg-white shadow-sm">
+          <input 
+            type="text" 
+            placeholder="Pesquisar Amazon.com.br" 
+            className="flex-grow px-4 text-[#111] focus:outline-none text-[16px] placeholder:text-gray-400 font-normal"
+          />
+          <button className="bg-[#febd69] h-full w-[52px] flex items-center justify-center">
+            <i className="fa-solid fa-magnifying-glass text-[#111] text-[24px]"></i>
+          </button>
+        </div>
+      </div>
+
+      {/* BARRA DE LOCALIZAÇÃO: LOCALIZANDO -> MOSTRAR LOCAL */}
+      <div className="bg-[#37475a] text-white py-2.5 px-4 flex items-center gap-2.5 text-[13px] font-normal tracking-tight min-h-[40px]">
+        <div className="flex items-center justify-center ml-0.5">
+           {location !== 'Localizando...' && (
+             <i className="fa-solid fa-location-dot text-[16px] text-white opacity-90"></i>
+           )}
+        </div>
+        <span className="truncate">
+          {location === 'Localizando...' ? 'Localizando...' : `A entrega será feita em ${location}`}
+        </span>
+      </div>
+    </header>
+  );
+};
+
+const SideItem: React.FC<{ label: string; hasChevron?: boolean }> = ({ label, hasChevron }) => (
+  <div className="px-5 py-4 flex justify-between items-center active:bg-gray-100 border-b border-gray-50">
+    <span className="text-[15px] text-[#111] font-normal">{label}</span>
+    {hasChevron && <i className="fa-solid fa-chevron-right text-gray-400 text-[11px]"></i>}
+  </div>
+);
+
+export default Header;

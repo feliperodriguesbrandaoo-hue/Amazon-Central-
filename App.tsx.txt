@@ -1,0 +1,69 @@
+
+import React, { useState, useEffect } from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Header from './components/Header';
+import TrackingForm from './components/TrackingForm';
+import OrderDetails from './components/OrderDetails';
+import RefundInfo from './components/RefundInfo';
+import Checkout from './components/Checkout';
+import AppBanner from './components/AppBanner';
+
+const App: React.FC = () => {
+  const [orderData, setOrderData] = useState<any>(null);
+
+  // Lista de imagens críticas para pré-carregamento
+  const criticalImages = [
+    "https://i.postimg.cc/BQCqwzWX/41Q67ospt-YL-AC-UF894-1000-QL80-FMwebp-removebg-preview.png",
+    "https://i.postimg.cc/BvBt5vqw/41Q67ospt_YL_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/2573d5zP/31RCBYJxkk_L_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/fbfk7bz4/61DXr32ct_LL_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/XvkXKvVR/51hq_K8abnb_L_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/4xpDn75W/images-8.jpg",
+    "https://i.postimg.cc/NFDd3GCk/Screenshot-20260121-011417-3.jpg",
+    "https://i.postimg.cc/kM2F9cVQ/Screenshot-20260121-011417-3.jpg",
+    // Novas imagens de avaliações
+    "https://i.postimg.cc/P53SX1v1/51y_LD_Hmds_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/bvZ3sd1s/51arck_C12r_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/NjJdsR2T/61k_C5BLh_I_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/6pjMWC4n/61Bs_QGj_YZ7L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/hty2DVQm/61u8c_Yz_Cs0L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/y8QL103d/719KOC9e_ZKL_AC_FMavif_UC400_400_CACC_400_400_QL54.avif"
+  ];
+
+  useEffect(() => {
+    criticalImages.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
+  return (
+    <HashRouter>
+      <div className="flex flex-col min-h-screen bg-[#f3f3f3]">
+        <Header />
+        
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/" element={<TrackingForm onComplete={(data) => setOrderData(data)} />} />
+            <Route 
+              path="/details" 
+              element={orderData ? <OrderDetails order={orderData} /> : <Navigate to="/" />} 
+            />
+            <Route 
+              path="/refund" 
+              element={orderData ? <RefundInfo order={orderData} /> : <Navigate to="/" />} 
+            />
+            <Route 
+              path="/checkout" 
+              element={orderData ? <Checkout order={orderData} /> : <Navigate to="/" />} 
+            />
+          </Routes>
+        </main>
+
+        <AppBanner />
+      </div>
+    </HashRouter>
+  );
+};
+
+export default App;

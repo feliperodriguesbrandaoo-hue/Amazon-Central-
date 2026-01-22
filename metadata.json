@@ -1,0 +1,7 @@
+{
+  "name": "Amazon Central de Rastreamento",
+  "description": "Replica de interface Amazon focada em rastreamento e reconfirmação de pedidos devido a erro sistêmico de etiquetas.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

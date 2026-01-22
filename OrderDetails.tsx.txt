@@ -1,0 +1,241 @@
+
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Footer from './Footer';
+
+const OrderDetails: React.FC<{ order: any }> = ({ order }) => {
+  const navigate = useNavigate();
+  const [currentImgIndex, setCurrentImgIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const productImages = [
+    "https://i.postimg.cc/BvBt5vqw/41Q67ospt_YL_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/2573d5zP/31RCBYJxkk_L_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/fbfk7bz4/61DXr32ct_LL_AC_UF894_1000_QL80_FMwebp.webp",
+    "https://i.postimg.cc/XvkXKvVR/51hq_K8abnb_L_AC_UF894_1000_QL80_FMwebp.webp"
+  ];
+
+  // Novas imagens de avaliações fornecidas pelo usuário
+  const reviewImages = [
+    "https://i.postimg.cc/P53SX1v1/51y_LD_Hmds_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/bvZ3sd1s/51arck_C12r_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/NjJdsR2T/61k_C5BLh_I_L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/6pjMWC4n/61Bs_QGj_YZ7L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/hty2DVQm/61u8c_Yz_Cs0L_AC_FMavif_UC400_400_CACC_400_400_QL54.avif",
+    "https://i.postimg.cc/y8QL103d/719KOC9e_ZKL_AC_FMavif_UC400_400_CACC_400_400_QL54.avif"
+  ];
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartX.current || !touchEndX.current) return;
+    const distance = touchStartX.current - touchEndX.current;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+    if (isLeftSwipe && currentImgIndex < productImages.length - 1) {
+      setCurrentImgIndex(prev => prev + 1);
+    } else if (isRightSwipe && currentImgIndex > 0) {
+      setCurrentImgIndex(prev => prev - 1);
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  return (
+    <div className="bg-white min-h-screen font-sans pb-24 select-none overflow-x-hidden">
+      <div className="p-4 max-w-lg mx-auto pt-2">
+        {/* Item Patrocinado */}
+        <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+          <div className="flex items-center gap-3">
+            <div className="w-[64px] h-[64px] bg-white rounded border border-gray-100 flex items-center justify-center p-1 shrink-0 shadow-sm">
+              <img src="https://i.postimg.cc/BQCqwzWX/41Q67ospt-YL-AC-UF894_1000_QL80_FMwebp-removebg-preview.png" className="max-h-full object-contain" alt="Patrocinado" />
+            </div>
+            <div className="flex flex-col">
+              <h4 className="text-[15px] font-normal text-[#0f1111] line-clamp-1">Samsung Ar-condicionado...</h4>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-[13px] text-gray-700">4,5</span>
+                <div className="flex text-[#f90] text-[10px]"><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star-half-stroke"></i></div>
+                <span className="text-gray-500 text-[13px]">181</span>
+              </div>
+            </div>
+          </div>
+          <div className="text-[11px] text-gray-500 font-medium italic shrink-0 mb-auto mt-1">Patrocinado <i className="fa-solid fa-circle-info text-[10px] opacity-70"></i></div>
+        </div>
+
+        <div className="flex justify-between items-center mb-1">
+           <span className="text-[#007185] text-[14px] font-normal">Visite a loja Midea</span>
+           <div className="flex items-center gap-1.5">
+              <span className="text-[13px] text-gray-700">4,6</span>
+              <div className="flex text-[#f90] text-[12px]"><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star-half-stroke"></i></div>
+              <span className="text-[#007185] text-[14px] ml-0.5">(157)</span>
+           </div>
+        </div>
+        
+        <h1 className="text-[18px] leading-[1.25] font-normal text-[#0f1111] mb-5 tracking-tight">
+          Springer Midea AirVolution Connect 9000 BTU/h Frio 42AFVCI09S5-220 Volts
+        </h1>
+
+        <div className="relative mb-6 touch-pan-y">
+           <div className="w-full aspect-square flex items-center justify-center bg-white" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+              <img src={productImages[currentImgIndex]} alt="Springer Midea" loading="eager" className="max-h-[300px] object-contain" draggable="false" />
+           </div>
+           <div className="flex justify-center gap-2.5 mt-4">
+             {productImages.map((_, idx) => (
+               <div key={idx} onClick={() => setCurrentImgIndex(idx)} className={`w-[9px] h-[9px] rounded-full cursor-pointer transition-colors ${currentImgIndex === idx ? 'bg-black' : 'bg-gray-200 border border-gray-300'}`}></div>
+             ))}
+           </div>
+           <div className="absolute top-[40%] right-0 flex flex-col gap-8 transform -translate-y-1/2 pr-2">
+              <i className="fa-regular fa-heart text-[28px] text-[#0f1111]"></i>
+              <i className="fa-solid fa-share-nodes text-[24px] text-[#0f1111]"></i>
+           </div>
+        </div>
+
+        <div className="mb-8 pt-2">
+           <div className="bg-[#cc0c39] text-white text-[12px] font-bold px-3 py-1.5 rounded-sm inline-block mb-4 uppercase tracking-wider">Oferta</div>
+           <div className="flex items-start text-[#0f1111]">
+             <span className="text-[16px] font-medium mt-1 mr-0.5 leading-none">R$</span>
+             <span className="text-[38px] font-bold leading-none tracking-tighter">1.804</span>
+             <sup className="text-[16px] font-medium mt-1 ml-0.5 leading-none">05</sup>
+           </div>
+           <div className="text-[14px] text-gray-600 mt-1">De: <span className="line-through">R$ 2.349,00</span> <i className="fa-solid fa-circle-info text-[10px] opacity-40"></i></div>
+           <p className="text-[#007185] text-[16px] font-bold italic mt-4">à vista no Pix (5% off)</p>
+           <p className="text-[16px] mt-1 text-[#0f1111]">ou <span className="font-bold">R$ 1.899,00 em até 12x de R$ 158,25</span> sem juros</p>
+           <p className="text-[#007600] text-[18px] font-bold mt-6">Em estoque</p>
+        </div>
+
+        <div className="space-y-3.5 mb-10">
+           <button onClick={() => navigate('/checkout')} className="w-full bg-[#ffd814] py-4 rounded-full text-[15px]">Adicionar ao carrinho</button>
+           <button onClick={() => navigate('/checkout')} className="w-full bg-[#ffa41c] py-4 rounded-full text-[15px]">Comprar agora</button>
+        </div>
+
+        {/* Principais Destaques */}
+        <div className="mb-10 border-t border-gray-100 pt-6">
+           <div className="flex justify-between items-center mb-6">
+             <h2 className="text-[19px] font-bold text-[#0f1111]">Principais destaques</h2>
+             <i className="fa-solid fa-chevron-up text-gray-800 text-sm"></i>
+           </div>
+           <div className="grid grid-cols-2 gap-y-4 text-[15px] text-[#0f1111]">
+             <span className="font-bold">Marca</span> <span>Midea</span>
+             <span className="font-bold">Capacidade</span> <span>3 Tons</span>
+             <span className="font-bold">Energia de resfriamento</span> <span>9000 Unidades térmicas britânicas</span>
+             <span className="font-bold">Características especiais</span> <span className="text-[#007185] font-normal">Compressor inverter</span>
+             <span className="font-bold">Dimensões do produto</span> <span className="leading-tight">59,4P x 42L x 47,2A centímetros</span>
+             <span className="font-bold">Tensão</span> <span>220 Volts</span>
+           </div>
+           <ul className="mt-8 list-disc pl-5 space-y-2 text-[15px] text-[#0f1111]">
+             <li>Classificação Energética: A</li>
+             <li>Combinação de economia e sustentabilidade.</li>
+             <li>Ciclo: Frio</li>
+             <li>Serpentina: Cobre</li>
+           </ul>
+        </div>
+
+        {/* Especificações do Produto */}
+        <div className="mb-10 border-t border-gray-100 pt-6">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-[19px] font-bold text-[#0f1111]">Especificações do produto</h2>
+            <i className="fa-solid fa-chevron-down text-gray-800 text-sm"></i>
+          </div>
+          <div className="flex gap-2 mb-6">
+            <button className="border-2 border-[#007185] rounded-lg px-4 py-2 text-[14px] font-bold text-[#0f1111] bg-white">Características e Especificações</button>
+            <button className="border border-gray-300 rounded-lg px-4 py-2 text-[14px] font-normal text-gray-600">Detalhes <i className="fa-solid fa-chevron-right text-[10px] ml-1"></i></button>
+          </div>
+          <div className="space-y-4 text-[15px]">
+            <div className="flex justify-between border-b border-gray-50 pb-2"><span className="font-bold w-1/2">Capacidade</span> <span className="w-1/2">3 Tons</span></div>
+            <div className="flex justify-between border-b border-gray-50 pb-2"><span className="font-bold w-1/2">Potência de refrigeração</span> <span className="w-1/2">9000 Unidades térmicas britânicas</span></div>
+            <div className="flex justify-between border-b border-gray-50 pb-2"><span className="font-bold w-1/2">Características especiais</span> <span className="w-1/2">Compressor inverter</span></div>
+            <div className="flex justify-between border-b border-gray-50 pb-2"><span className="font-bold w-1/2">Voltagem</span> <span className="w-1/2">220 Volts</span></div>
+            <div className="flex justify-between border-b border-gray-50 pb-2"><span className="font-bold w-1/2">Tipo de filtro</span> <span className="w-1/2">Filtro de ar</span></div>
+          </div>
+        </div>
+
+        {/* Informações Adicionais */}
+        <div className="mb-10 border-t border-gray-100 pt-6">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-[19px] font-bold text-[#0f1111]">Informações adicionais</h2>
+            <i className="fa-solid fa-chevron-up text-gray-800 text-sm"></i>
+          </div>
+          <p className="text-[15px] leading-[1.6] text-[#0f1111]">
+            Ar Condicionado Split Hi Wall Inverter Springer Midea AirVolution Connect 9000 BTU/h Frio 42AFVCI09S5 220 Volts Com o Ar Condicionado Split Hi Wall Inverter Springer Midea AirVolution Connect 9000 BTU/h Frio 42AFVCI09S5 220 Volts Você tem Economia de energia Eficiência energética atestada com classificação A do INMETRO, com o benefício da tecnologia Inverter e fluido refrigerante R32, a combinação e economia e sustentabilidade. ROBUSTEZ Além da serpentina de cobre, material ultra resistente e de grande condutibilidade térmica, a unidade externa vem equipada GOLD FIN, uma proteção extra contra corrosão. CONECTIVIDADE: FACILIDADE A SEU DISPOR Com o aplicativo SmartHome, além de controlar o aparelho por voz³ de onde estiver, ajuste a curva de sono e configure o equipamento para ligar/desligar com a geolocalização do seu celular. Compatível com Ok Google e Alexa. Imagens Meramente Ilustrativas.
+          </p>
+        </div>
+
+        {/* Avaliações de Clientes */}
+        <div className="mt-12 border-t border-gray-100 pt-8">
+           <div className="flex justify-between items-center mb-4">
+             <h2 className="text-[20px] font-bold text-[#0f1111]">Avaliações de clientes</h2>
+             <i className="fa-solid fa-chevron-right text-gray-800"></i>
+           </div>
+           <div className="flex items-center gap-2.5 mb-2">
+             <div className="flex text-[#f90] text-[20px]"><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star-half-stroke"></i></div>
+             <span className="text-[20px] font-bold text-[#0f1111]">4,6 de 5</span>
+           </div>
+           <p className="text-gray-500 text-[14px] mb-8 font-medium">157 avaliações globais</p>
+
+           <h3 className="font-bold text-[17px] mb-4 text-[#0f1111]">Avaliações com imagens</h3>
+           {/* Seção atualizada com as novas imagens e sequência solicitada */}
+           <div className="flex gap-2 overflow-x-auto pb-6 scrollbar-hide">
+              {reviewImages.map((src, idx) => (
+                <div key={idx} className="min-w-[150px] h-[150px] bg-gray-50 rounded-lg overflow-hidden border border-gray-100">
+                  <img src={src} className="w-full h-full object-cover" alt={`Avaliação ${idx + 1}`} />
+                </div>
+              ))}
+           </div>
+
+           <div className="mt-10">
+              <h3 className="font-bold text-[19px] mb-8 text-[#0f1111]">Principais avaliações do Brasil</h3>
+              <ReviewItem author="Giselda Maria Rosinha Prado" title="Ótimo produto" date="24 de dezembro de 2025" content="Chegou bem embalado e perfeito" />
+              <ReviewItem author="WESLLEY RAMOS" title="Ótimo" date="30 de dezembro de 2023" content="Eu comprei ele na Black e por motivos de estar preparando a fiação da minha casa e instalando energia solar, eu não pude instala-lo antes, mas agora posso descrever..." />
+           </div>
+
+           <div className="space-y-3 mt-8">
+             <button className="w-full border border-gray-300 py-3 rounded-lg text-[14px] font-medium flex justify-between px-4 items-center">Veja mais avaliações <i className="fa-solid fa-chevron-right text-[10px]"></i></button>
+             <button className="w-full border border-gray-300 py-3 rounded-lg text-[14px] font-medium flex justify-between px-4 items-center">Escreva uma avaliação <i className="fa-solid fa-chevron-right text-[10px]"></i></button>
+           </div>
+
+           <div className="bg-[#f8f8f8] p-5 rounded-lg mt-10 mb-20 border border-gray-100">
+             <h4 className="font-bold text-[16px] mb-3 text-[#0f1111]">Como as avaliações e classificações de clientes funcionam</h4>
+             <p className="text-[14px] leading-relaxed text-[#0f1111]">
+               As avaliações de clientes, incluindo as avaliações do produto por estrelas, ajudam os clientes a saberem mais sobre o produto e a decidirem se é o produto certo para eles. <span className="text-[#007185] font-medium">Saiba mais sobre como as avaliações de clientes funcionam na Amazon</span>
+             </p>
+           </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+const ReviewItem: React.FC<{ author: string; title: string; date: string; content: string }> = ({ author, title, date, content }) => (
+  <div className="mb-10 pb-6 border-b border-gray-50 last:border-0">
+    <div className="flex items-center gap-3 mb-3">
+      <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center"><i className="fa-solid fa-user text-white"></i></div>
+      <span className="text-[14px] font-medium text-[#0f1111]">{author}</span>
+    </div>
+    <div className="flex items-center gap-2 mb-2">
+      <div className="flex text-[#f90] text-[10px] gap-0.5"><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i><i className="fa-solid fa-star"></i></div>
+      <span className="text-[#c45500] text-[12px] font-bold">Compra verificada</span>
+    </div>
+    <h4 className="font-bold text-[14px] text-[#0f1111] mb-1">{title}</h4>
+    <p className="text-gray-500 text-[12px] mb-3">Avaliado no Brasil em {date}</p>
+    <p className="text-[14px] text-[#111] leading-[1.5] mb-6">{content}</p>
+    <div className="flex items-center gap-6">
+      <button className="border border-gray-300 rounded-full px-7 py-2 text-[14px] font-medium shadow-sm active:bg-gray-100">Útil</button>
+      <button className="text-[14px] text-gray-700 font-normal flex items-center gap-1.5"><i className="fa-solid fa-share-nodes text-[14px]"></i> Compartilhar</button>
+      <button className="text-[14px] text-gray-500 font-normal ml-auto">Informar</button>
+    </div>
+  </div>
+);
+
+export default OrderDetails;

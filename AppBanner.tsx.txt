@@ -1,0 +1,51 @@
+
+import React, { useState } from 'react';
+
+const AppBanner: React.FC = () => {
+  const [isVisible, setIsVisible] = useState(true);
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-[#fdf8f2] border-t border-[#f3e9dc] p-3 px-4 flex items-center justify-between z-[200] shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <div className="flex items-center gap-3">
+        {/* Ícone do App com bordas arredondadas conforme imagem */}
+        <div className="w-[48px] h-[48px] flex items-center justify-center overflow-hidden rounded-[10px] shadow-sm">
+          <img 
+            src="https://i.postimg.cc/4xpDn75W/images-8.jpg" 
+            className="w-full h-full object-cover" 
+            style={{ 
+              imageRendering: 'auto',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'translateZ(0)'
+            }}
+            alt="Amazon App" 
+          />
+        </div>
+        
+        {/* Textos com pesos e cores da imagem */}
+        <div className="flex flex-col leading-tight">
+          <p className="text-[16px] font-bold text-[#0f1111] tracking-tight">Fácil. Rápido. Seguro.</p>
+          <p className="text-[14px] text-[#565959] font-normal">Baixe o app da Amazon</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {/* Botão em tom azul/verde água da Amazon */}
+        <button className="text-[#007185] font-bold text-[16px] active:opacity-60 whitespace-nowrap">
+          Baixar agora
+        </button>
+        
+        {/* Ícone X de fechar em cinza azulado */}
+        <button 
+          onClick={() => setIsVisible(false)}
+          className="text-[#8897a2] p-1 active:scale-90 transition-transform"
+        >
+          <i className="fa-solid fa-xmark text-[24px]"></i>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default AppBanner;
